@@ -158,7 +158,7 @@ uses `--proof-root <folder>`, so it never touches your real settings or history.
 | Project | What it holds |
 | --- | --- |
 | `Glideslope.Domain` | quota buckets, pace math, window identity |
-| `Glideslope.Providers` | the three CLI readers |
+| `Glideslope.Providers` | the four CLI readers |
 | `Glideslope.Monitoring` | the polling scheduler |
 | `Glideslope.Storage` | the SQLite history |
 | `Glideslope.Core` | settings, the layout rules (snap, dock, resize, recovery), start at sign-in, single instance |
