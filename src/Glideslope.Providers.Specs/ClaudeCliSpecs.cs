@@ -104,6 +104,25 @@ internal static class ClaudeCliSpecs
         var december = new DateTimeOffset(2026, 12, 30, 12, 0, 0, TimeSpan.Zero);
         var january = ClaudeCliUsageParser.Parse("Current week (all models): 1% used · resets Jan 2, 9:30am (UTC)\n", december, TimeZoneInfo.Utc);
         Program.Equal(new DateTimeOffset(2027, 1, 2, 9, 30, 0, TimeSpan.Zero), january.WeeklyWindow.ResetAtUtc, "a January reset read in December is next year");
+        var readAtYearEnd = new DateTimeOffset(2026, 12, 31, 10, 4, 54, TimeSpan.Zero);
+        var explicitYear = ClaudeCliUsageParser.Parse(
+            "Current week (all models): 28% used · resets Jan 7, 2027, 5am (America/New_York)\n",
+            readAtYearEnd, TimeZoneInfo.Utc);
+        Program.Equal(new DateTimeOffset(2027, 1, 7, 10, 0, 0, TimeSpan.Zero), explicitYear.WeeklyWindow.ResetAtUtc,
+            "an explicit CLI year is retained and converted from New York time");
+
+        var explicitYearWithMinutes = ClaudeCliUsageParser.Parse(
+            "Current week (all models): 28% used · resets Jan 7, 2027, 5:15am (America/New_York)\n",
+            readAtYearEnd, TimeZoneInfo.Utc);
+        Program.Equal(new DateTimeOffset(2027, 1, 7, 10, 15, 0, TimeSpan.Zero), explicitYearWithMinutes.WeeklyWindow.ResetAtUtc,
+            "an explicit CLI year with minutes parses");
+
+        Program.Throws<FormatException>(() => ClaudeCliUsageParser.Parse(
+            "Current week (all models): 28% used · resets Feb 29, 2027, 5am (UTC)\n",
+            readAtYearEnd, TimeZoneInfo.Utc), "an invalid explicit date is rejected");
+        Program.Throws<FormatException>(() => ClaudeCliUsageParser.Parse(
+            "Current week (all models): 28% used · resets Jan 7, 2026, 5am (America/New_York)\n",
+            readAtYearEnd, TimeZoneInfo.Utc), "a stale explicit year is not rolled forward");
         var sameDay = ClaudeCliUsageParser.Parse("Current session: 1% used · resets Feb 3, 11:00am (America/New_York)\n" +
                                                  "Current week (all models): 1% used · resets Feb 10, 9:30am (America/New_York)\n", ReceivedAt, TimeZoneInfo.Utc);
         Program.Equal(new DateTimeOffset(2027, 2, 3, 16, 0, 0, TimeSpan.Zero), sameDay.ShortWindow?.ResetAtUtc,

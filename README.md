@@ -1,5 +1,7 @@
 # Glideslope™
 
+**Downloads** · [Latest release](https://github.com/dbeachy1/Glideslope/releases/latest) · [Windows 11 x64 installer (3.0.1)](https://github.com/dbeachy1/Glideslope/releases/download/v3.0.1/Glideslope-Setup-3.0.1-x64.exe) · [Linux amd64 Debian package (3.0.1)](https://github.com/dbeachy1/Glideslope/releases/download/v3.0.1/glideslope_3.0.1_amd64.deb)
+
 Hold **Shift** while a full card is visible to see a dotted weekly usage projection. It draws a straight line from 100% at the start of the current window through the latest reading, so it uses the same burn rate as the weekly pace. The label uses that rate to estimate runout or remaining hours after reset.
 
 Glideslope is a small desktop app for Windows 11 and Linux that shows how fast you are using your AI coding

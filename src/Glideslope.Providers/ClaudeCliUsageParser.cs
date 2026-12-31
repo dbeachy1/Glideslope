@@ -45,6 +45,10 @@ public static partial class ClaudeCliUsageParser
     private static readonly TimeSpan FiveHours = TimeSpan.FromHours(5);
     private static readonly TimeSpan SevenDays = TimeSpan.FromDays(7);
     private static readonly TimeSpan YearRuleSlack = TimeSpan.FromHours(12);
+    private static readonly string[] ExplicitYearResetFormats =
+    [
+        "MMM d, yyyy, h:mmtt", "MMM d, yyyy, htt", "MMMM d, yyyy, h:mmtt", "MMMM d, yyyy, htt"
+    ];
     private static readonly string[] ResetFormats =
     [
         "MMM d, h:mmtt", "MMM d, htt", "MMMM d, h:mmtt", "MMMM d, htt", "MMM d h:mmtt", "MMM d, H:mm", "MMMM d, H:mm",
@@ -203,12 +207,12 @@ public static partial class ClaudeCliUsageParser
         return new ParsedClaudeCliUsage(shortWindow, weekly, featured, unknownZone);
     }
 
-    /// <summary>Design §2 rule 4: "Feb 3, 1:15pm" in the named zone. The year is the one that puts the
-    /// reset at or after receivedAt − 12 h. An unknown or missing zone uses the local zone and reports it.
-    /// Choose the year among the previous, current, and next year, using the earliest candidate no more than
-    /// 12 hours before the read. Bare times use yesterday, today, or tomorrow and allow at most one hour of
-    /// past slack. During a repeated daylight-saving hour, choose the earlier instant if it is not before the
-    /// read; otherwise choose the later instant.</summary>
+    /// <summary>Design §2 rule 4: "Feb 3, 1:15pm" in the named zone. Yearless dates infer a year from the
+    /// previous, current, and next year; dates with an explicit year keep it. Both allow the reset to be no
+    /// more than 12 hours before the read. An unknown or missing zone uses the local zone and reports it.
+    /// Bare times use yesterday, today, or tomorrow and allow at most one hour of past slack. During a
+    /// repeated daylight-saving hour, choose the earlier instant if it is not before the read; otherwise
+    /// choose the later instant.</summary>
     internal static DateTimeOffset ParseReset(string when, string? zoneId, DateTimeOffset receivedAtUtc, TimeZoneInfo localZone,
         out string? unknownZone)
     {
@@ -242,6 +246,12 @@ public static partial class ClaudeCliUsageParser
             var timeOfDay = new TimeSpan(timeOnly.Hour, timeOnly.Minute, 0);
             return Earliest(Enumerable.Range(-1, 3).Select(offset => receivedLocal.Date.AddDays(offset).Add(timeOfDay)),
                 zone, receivedAtUtc, receivedAtUtc - BareTimeSlack, normalized);
+        }
+
+        if (DateTime.TryParseExact(normalized, ExplicitYearResetFormats, CultureInfo.InvariantCulture,
+                DateTimeStyles.AllowWhiteSpaces, out var explicitYear))
+        {
+            return Earliest([explicitYear], zone, receivedAtUtc, receivedAtUtc - YearRuleSlack, normalized);
         }
 
         if (!DateTime.TryParseExact(normalized, ResetFormats, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out var monthDayTime))

@@ -72,7 +72,7 @@ for section in 'Avalonia 12.1.3' 'ANGLE Windows native package' \
     'HarfBuzzSharp, HarfBuzzSharp.NativeAssets' 'SkiaSharp, SkiaSharp.NativeAssets' \
     'MicroCom.Runtime 0.11.6' 'Microsoft.Data.Sqlite and Microsoft.Data.Sqlite.Core 10.0.12' \
     'SQLitePCLRaw.bundle_e_sqlite3' 'SQLite e_sqlite3 native library' \
-    'Tmds.DBus.Protocol 0.94.1' '.NET self-contained runtime 10.0.12 for win-x64 and linux-x64' \
+    'Tmds.DBus.Protocol 0.94.1' '.NET self-contained runtime 10.0.16 for win-x64 and linux-x64' \
     'License notice for ASP.NET'; do
     grep -F "$section" "$publish_dir/THIRD-PARTY-NOTICES.txt" >/dev/null || {
         echo "Third-party notices are missing required coverage: $section" >&2

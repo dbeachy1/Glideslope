@@ -19,7 +19,7 @@ $requiredNoticeSections = @(
     'SQLitePCLRaw.bundle_e_sqlite3',
     'SQLite e_sqlite3 native library',
     'Tmds.DBus.Protocol 0.94.1',
-    '.NET self-contained runtime 10.0.12 for win-x64 and linux-x64',
+    '.NET self-contained runtime 10.0.16 for win-x64 and linux-x64',
     'License notice for ASP.NET'
 )
 
